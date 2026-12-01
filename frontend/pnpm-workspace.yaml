@@ -1,0 +1,10 @@
+# pnpm 9/10 都会读取该文件；pnpm 9 要求必须声明 packages。
+# 本项目是单包，根包即工作区包，与 pnpm-lock.yaml 的 importers: . 保持一致。
+packages:
+  - '.'
+
+allowBuilds:
+  '@parcel/watcher': true
+  core-js-pure: true
+  es5-ext: true
+  esbuild: true

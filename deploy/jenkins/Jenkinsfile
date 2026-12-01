@@ -1,0 +1,85 @@
+// ============================================================
+// dynamic-form CI/CD Pipeline（Jenkins）
+// 用法：Jenkins 新建 Pipeline 任务 -> Pipeline script from SCM
+//       Repository URL: 你的 Git 仓库地址
+//       Script path: deploy/jenkins/Jenkinsfile
+// 前置：Jenkins 容器已挂载 /var/run/docker.sock（见 docker-compose.yml）
+// ============================================================
+pipeline {
+    agent any
+
+    environment {
+        PROJECT_DIR = '/workspace/dynamic-form'
+        IMAGE_TAG   = "${env.BUILD_NUMBER}"
+        REGISTRY    = '' // 留空表示仅本地镜像；如需推送填写如 'registry.example.com/team'
+    }
+
+    options {
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+        timeout(time: 30, unit: 'MINUTES')
+        timestamps()
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                echo "源码由 SCM 拉取到工作目录；如用挂载目录则跳过"
+                // checkout scm  // 若用 SCM 方式启用此行
+            }
+        }
+
+        stage('Build Backend Image') {
+            steps {
+                dir("${PROJECT_DIR}") {
+                    sh 'docker build -f deploy/backend/Dockerfile -t dynamic-form-backend:${IMAGE_TAG} .'
+                }
+            }
+        }
+
+        stage('Build Frontend Image') {
+            steps {
+                dir("${PROJECT_DIR}") {
+                    sh 'docker build -f deploy/frontend/Dockerfile -t dynamic-form-frontend:${IMAGE_TAG} .'
+                }
+            }
+        }
+
+        stage('Deploy (Docker Compose)') {
+            steps {
+                dir("${PROJECT_DIR}") {
+                    // 用 tag 覆盖 compose 里的 latest，保证部署的是本次构建
+                    sh '''
+                        export BACKEND_IMAGE_TAG=${IMAGE_TAG}
+                        export FRONTEND_IMAGE_TAG=${IMAGE_TAG}
+                        docker compose -f deploy/docker-compose.yml up -d --no-deps backend frontend
+                    '''
+                }
+            }
+        }
+
+        stage('Health Check') {
+            steps {
+                dir("${PROJECT_DIR}") {
+                    sh '''
+                        echo "等待后端启动..."
+                        for i in $(seq 1 30); do
+                          code=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8088/admin-api/system/auth/get-permission-info || true)
+                          if [ "$code" = "401" ]; then echo "backend UP"; break; fi
+                          sleep 5
+                        done
+                        curl -sf http://localhost/ > /dev/null && echo "frontend UP"
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+        success { echo "✅ 构建部署成功，镜像 tag: ${IMAGE_TAG}" }
+        failure { echo "❌ 构建失败，请检查 Console Output" }
+        always {
+            // 清理悬空镜像
+            sh 'docker image prune -f || true'
+        }
+    }
+}

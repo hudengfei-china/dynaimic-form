@@ -1,0 +1,98 @@
+:root {
+  --login-bg-color: #293146;
+
+  /* 交互主色：按钮/链接/选中态/焦点环/表单聚焦边框（白字 4.77:1，AA） */
+  --el-color-primary: #3868f0;
+  /* Element 默认 placeholder #A8ABB2 仅 2.3:1，不达标 */
+  --el-text-color-placeholder: #6b7280;
+
+  /* login page design tokens */
+  --login-left-bg-start: #0a1930;
+  --login-left-bg-end: #163a75;
+  --login-left-glow: rgba(59, 109, 246, 0.28);
+  --login-left-accent: #5eead4;
+  /* 浅色皮肤青色小字（对白 5.08:1）；#16A394 仅作图形青，禁用于小字 */
+  --login-text-cyan-light: #0e7c6f;
+  --login-left-muted: rgba(255, 255, 255, 0.65);
+  --login-right-bg: #f7f9fc;
+  --login-card-bg: #ffffff;
+  --login-card-border: #e8edf5;
+  --login-card-radius: 16px;
+  --login-card-shadow: 0 12px 40px rgba(16, 42, 86, 0.08);
+  /* login page design tokens end */
+
+  --left-menu-max-width: 200px;
+
+  --left-menu-min-width: 64px;
+
+  --left-menu-bg-color: #001529;
+
+  --left-menu-bg-light-color: #0f2438;
+
+  --left-menu-bg-active-color: var(--el-color-primary);
+
+  --left-menu-text-color: #bfcbd9;
+
+  --left-menu-text-active-color: #fff;
+
+  --left-menu-collapse-bg-active-color: var(--el-color-primary);
+  /* left menu end */
+
+  /* logo start */
+  --logo-height: 50px;
+
+  --logo-title-text-color: #fff;
+  /* logo end */
+
+  /* header start */
+  --top-header-bg-color: '#fff';
+
+  --top-header-text-color: 'inherit';
+
+  --top-header-hover-color: #f6f6f6;
+
+  --top-tool-height: var(--logo-height);
+
+  --top-tool-p-x: 0;
+
+  --tags-view-height: 35px;
+  /* header start */
+
+  /* tab menu start */
+  --tab-menu-max-width: 80px;
+
+  --tab-menu-min-width: 30px;
+
+  --tab-menu-collapse-height: 36px;
+  /* tab menu end */
+
+  --app-content-padding: 20px;
+
+  --app-content-bg-color: #f5f7f9;
+
+  --app-footer-height: 50px;
+
+  --transition-time-02: 0.2s;
+}
+
+.dark {
+  --app-content-bg-color: var(--el-bg-color);
+  /* 深色 placeholder 需覆盖 Element dark css-vars 的 #8d9095 */
+  --el-text-color-placeholder: #94a3b8;
+  /* 深色模式主色文字（对深色底达标），不改变按钮填充色 */
+  --el-color-primary-text: #6c93ff;
+}
+
+html,
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+:after,
+:before {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}

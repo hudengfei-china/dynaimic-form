@@ -1,0 +1,8 @@
+**/node_modules/
+**/target/
+**/.git/
+**/.idea/
+**/dist/
+**/dist-prod/
+**/*.log
+deploy/backup/

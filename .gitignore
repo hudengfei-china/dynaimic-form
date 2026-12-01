@@ -1,0 +1,36 @@
+# 依赖与构建产物
+node_modules/
+dist/
+target/
+*.class
+*.jar
+!**/src/**/*.jar
+
+# 前端
+frontend/dist/
+frontend/node_modules/
+.pnpm-store/
+
+# 后端
+backend/**/target/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# 日志与临时文件
+*.log
+logs/
+tmp/
+*.tmp
+
+# 本地环境配置（含数据库密码等敏感信息）
+application-local.yaml
+application-local.yml
+
+# 数据库备份（体积大，按需保留）
+backend/sql/mysql/backup_*.sql
+backend/sql/mysql/full_backup_*.sql
+deploy/backup/

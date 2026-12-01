@@ -1,0 +1,145 @@
+// 使用字体图标来源 https://fontello.com/
+
+@font-face {
+  font-family: 'fc-icon';
+  src: url('@/styles/FormCreate/fonts/fontello.woff') format('woff');
+}
+
+.icon-doc-text:before {
+  content: '\f0f6';
+}
+
+.icon-server:before {
+  content: '\f233';
+}
+
+.icon-address-card-o:before {
+  content: '\f2bc';
+}
+
+.icon-user-o:before {
+  content: '\f2c0';
+}
+
+/* ==================== 表单设计器画布组件序号 ====================
+ * 需求：画布中可录入组件（基础组件、子表单等）按上下顺序依次编号（问卷星风格），
+ *       序号显示在组件标题前：`* 1. 标题`；布局容器内部字段同样参与编号；
+ *       辅助组件 / 布局组件不编号，且不闪现序号；拖拽改变顺序后序号自动重排。
+ * 实现：序号由 JS 计算（src/components/FormCreate/src/utils/designerIndex.ts，白名单驱动）：
+ *   - 可编号组件挂 fc-index-on 类，序号文本写入 --fc-index 变量；
+ *   - 辅助（aide）/ 布局（layout）组件及容器包装层不加类 → 不显示序号；
+ *   - 组件规则未挂载完成期间一律不显示，就绪后再统一显示，杜绝「先闪现后消失」；
+ *   - 拖拽排序时 class / style 随 DOM 节点移动，序号即时正确，observer 幂等重算兜底。
+ * 显示：form-create 标题渲染为 `.el-form-item__label > .fc-form-title`，
+ *       必填星号在 label 的 ::before 上，序号挂在 .fc-form-title::before，
+ *       呈现「星号 + 序号 + 标题」的行内文本效果。
+ * 说明：仅作用于设计器画布 `._fc-m-drag`，不影响左侧菜单、
+ *       右侧属性面板以及预览弹窗中的表单渲染。
+ */
+/* 序号显示在组件标题前：N. 标题（仅 fc-index-on 的可编号组件显示） */
+._fc-m-drag ._fd-drag-tool.fc-index-on .fc-form-title::before {
+  content: var(--fc-index);
+}
+
+/* 无标题的可编号字段：序号兜底显示在组件内容最前 */
+._fc-m-drag
+  ._fd-drag-tool.fc-index-on:not(:has(.fc-form-title)):not(:has(._fd-drag-box))::before {
+  content: var(--fc-index);
+}
+
+/* ==================== 渲染表单字段序号 ====================
+ * 需求：表单设计完成后，JSON 渲染出来的表单也按问卷星样式展示
+ *       （设计器预览、表单数据新增/编辑/详情、版本详情快照等）：
+ *   1. 按上下顺序编号，序号 + 标题一行且加粗；
+ *   2. 单选/多选每个选项独占一行；
+ *   3. 选项字体比标题细、颜色浅。
+ * 用法：给 form-create 的 option.form.class 注入 fc-indexed-form
+ *       （由 setConfAndFields2(…, { withIndex: true }) 统一注入）。
+ * 说明：按 .el-form-item 的 DOM 顺序（即上下顺序）编号；
+ *       提交/重置按钮区（fc-form-footer）不编号。
+ */
+.fc-indexed-form {
+  counter-reset: fc-form-index;
+  /* 标题与页面「前置信息」区块左对齐（前置信息容器为 12px 内边距）；
+     label 自身再留 10px 悬挂必填星号，故此处为 2px，合计 12px */
+  padding-left: 2px;
+}
+
+.fc-indexed-form .el-form-item {
+  counter-increment: fc-form-index;
+}
+
+/* 标题独占一行：label 顶部显示、顶格左对齐（配合 option.form.labelPosition = 'top'）；
+   label 预留 10px 悬挂区，保证必填/非必填的序号左对齐 */
+.fc-indexed-form .el-form-item__label {
+  display: block;
+  position: relative;
+  width: auto !important;
+  text-align: left;
+  padding-left: 10px;
+}
+
+/* 必填星号悬挂：绝对定位到 label 悬挂区，不占行内空间，
+   必填（* 1. 标题）与非必填（1. 标题）的序号保持对齐 */
+.fc-indexed-form .el-form-item.is-required .el-form-item__label::before {
+  position: absolute !important;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  margin-right: 0 !important;
+}
+
+/* 序号 + 标题一行且加粗：N. 标题 */
+.fc-indexed-form .el-form-item .fc-form-title {
+  font-weight: 600;
+}
+
+.fc-indexed-form .el-form-item .fc-form-title::before {
+  content: counter(fc-form-index) '. ';
+}
+
+/* 多选组件：标题后追加【多选】标记（浅灰小字，与标题形成对比）；
+   已有计数标记（fc-multi-count，多选且配置了最少/最多项数）时不重复显示 */
+.fc-indexed-form .el-form-item:has(.el-checkbox-group):not(:has(.fc-multi-count)) .fc-form-title::after {
+  content: '【多选】';
+  margin-left: 4px;
+  font-size: 12px;
+  font-weight: 400;
+  color: #909399;
+}
+
+/* 多选题计数标记：【请选择min-max项,已选择N项】（组件见 MultiSelectCounter.vue，
+   经 form-create 的 #title 插槽渲染在标题后，N 随选择实时更新） */
+.fc-indexed-form .fc-multi-count {
+  margin-left: 4px;
+  font-size: 12px;
+  font-weight: 400;
+  color: #909399;
+}
+
+/* 控件/选项区整体相对标题（序号 + 题干）向内缩进，
+   对齐标题文字起始处（序号点之后，参照问卷星） */
+.fc-indexed-form .el-form-item .el-form-item__content {
+  margin-left: 1.25em;
+}
+
+/* 每个选项独占一行 */
+.fc-indexed-form .el-radio-group,
+.fc-indexed-form .el-checkbox-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* 选项字体比标题细、颜色浅 */
+.fc-indexed-form .el-radio__label,
+.fc-indexed-form .el-checkbox__label {
+  font-weight: 400;
+  color: #606266;
+}
+
+/* 提交 / 重置按钮区不编号 */
+.fc-indexed-form .fc-form-footer .el-form-item {
+  counter-increment: none;
+}

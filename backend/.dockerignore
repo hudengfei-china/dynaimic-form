@@ -1,0 +1,8 @@
+**/target/
+**/.git/
+**/.idea/
+**/*.iml
+**/.DS_Store
+.gitignore
+README.md
+**.log
