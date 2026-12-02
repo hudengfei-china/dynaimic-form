@@ -25,6 +25,7 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Collections;
@@ -124,7 +125,9 @@ public class OaAnnouncementServiceImplTest extends BaseDbUnitTest {
         // 断言
         OaAnnouncementDO updatedAnnouncement = announcementMapper.selectById(announcement.getId());
         assertEquals(userId.toString(), updatedAnnouncement.getCreator());
-        assertEquals(createTime, updatedAnnouncement.getCreateTime());
+        // H2 timestamp 精度为微秒（四舍五入），用容差比较避免纳秒到微秒的精度差异
+        assertTrue(Duration.between(createTime, updatedAnnouncement.getCreateTime()).abs()
+                .compareTo(Duration.ofNanos(1000)) < 0);
         assertEquals(reqVO.getTitle(), updatedAnnouncement.getTitle());
         // 可选字段传 null 时保留原值，不提供显式清空能力
         assertEquals(announcement.getContent(), updatedAnnouncement.getContent());

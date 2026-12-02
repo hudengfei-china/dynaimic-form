@@ -1,483 +1,203 @@
 <template>
-  <div>
-    <el-card shadow="never">
-      <el-skeleton :loading="loading" animated>
-        <el-row :gutter="16" justify="space-between">
-          <el-col :xl="12" :lg="12" :md="12" :sm="24" :xs="24">
-            <div class="flex items-center">
-              <el-avatar :src="avatar" :size="70" class="mr-16px">
-                <img src="@/assets/imgs/avatar.gif" alt="" />
-              </el-avatar>
-              <div>
-                <div class="text-20px">
-                  {{ t('workplace.welcome') }} {{ username }} {{ t('workplace.happyDay') }}
-                </div>
-                <div class="mt-10px text-14px text-gray-500">
-                  {{ t('workplace.toady') }}，20℃ - 32℃！
-                </div>
-              </div>
+  <div class="home-page">
+    <el-row :gutter="12">
+      <!-- 左侧：业务人员快捷填写（已发布且有当前版本的模板，按课题类型分组） -->
+      <el-col :xl="16" :lg="16" :md="24" :sm="24" :xs="24" class="mb-12px">
+        <el-card shadow="never" class="h-full">
+          <template #header>
+            <div class="card-header">
+              <span class="card-title">填写业务表单</span>
+              <el-link type="primary" :underline="false" @click="router.push('/form-fill/index')">
+                查看全部
+              </el-link>
             </div>
-          </el-col>
-<!--          <el-col :xl="12" :lg="12" :md="12" :sm="24" :xs="24">-->
-<!--            <div class="h-70px flex items-center justify-end lt-sm:mt-10px">-->
-<!--              <div class="px-8px text-right">-->
-<!--                <div class="mb-16px text-14px text-gray-400">{{ t('workplace.project') }}</div>-->
-<!--                <CountTo-->
-<!--                  class="text-20px"-->
-<!--                  :start-val="0"-->
-<!--                  :end-val="totalSate.project"-->
-<!--                  :duration="2600"-->
-<!--                />-->
-<!--              </div>-->
-<!--              <el-divider direction="vertical" />-->
-<!--              <div class="px-8px text-right">-->
-<!--                <div class="mb-16px text-14px text-gray-400">{{ t('workplace.toDo') }}</div>-->
-<!--                <CountTo-->
-<!--                  class="text-20px"-->
-<!--                  :start-val="0"-->
-<!--                  :end-val="totalSate.todo"-->
-<!--                  :duration="2600"-->
-<!--                />-->
-<!--              </div>-->
-<!--              <el-divider direction="vertical" border-style="dashed" />-->
-<!--              <div class="px-8px text-right">-->
-<!--                <div class="mb-16px text-14px text-gray-400">{{ t('workplace.access') }}</div>-->
-<!--                <CountTo-->
-<!--                  class="text-20px"-->
-<!--                  :start-val="0"-->
-<!--                  :end-val="totalSate.access"-->
-<!--                  :duration="2600"-->
-<!--                />-->
-<!--              </div>-->
-<!--            </div>-->
-<!--          </el-col>-->
-        </el-row>
-      </el-skeleton>
-    </el-card>
-
-    <!-- 业务人员快捷填写：只取已发布（上线）且有当前版本的模板，按课题类型分组；
-         点击卡片 = 表单数据页「新增」，场景库课题会先弹前置信息 -->
-    <el-card shadow="never" class="mt-8px">
-      <template #header>
-        <div class="flex items-center justify-between">
-          <span class="text-16px font-bold">填写业务表单</span>
-          <el-link type="primary" :underline="false" @click="router.push('/form-fill/index')">
-            查看全部
-          </el-link>
-        </div>
-      </template>
-      <div v-for="group in fillTemplateGroups" :key="group.type" class="mb-16px">        <div class="mb-8px flex items-center">
-          <span class="text-14px font-bold text-gray-700">{{ group.label }}</span>
-          <span class="ml-8px text-12px text-gray-400">（{{ group.list.length }}）</span>
-        </div>
-        <el-row :gutter="12">
-          <el-col
-            v-for="template in group.list"
-            :key="template.id"
-            :xl="6"
-            :lg="6"
-            :md="8"
-            :sm="12"
-            :xs="24"
-            class="mb-12px"
+          </template>
+          <div v-for="group in fillTemplateGroups" :key="group.type" class="mb-16px">
+            <div class="mb-8px flex items-center">
+              <span class="text-14px font-bold text-gray-700">{{ group.label }}</span>
+              <span class="ml-8px text-12px text-gray-400">（{{ group.list.length }}）</span>
+            </div>
+            <el-row :gutter="12">
+              <el-col
+                v-for="template in group.list"
+                :key="template.id"
+                :xl="8"
+                :lg="8"
+                :md="12"
+                :sm="12"
+                :xs="24"
+                class="mb-12px"
+              >
+                <el-card
+                  shadow="hover"
+                  class="h-full cursor-pointer"
+                  :body-style="{ padding: '12px' }"
+                  @click="handleFill(template)"
+                >
+                  <div class="flex items-center">
+                    <div class="fill-icon">
+                      <span class="text-12px text-white">
+                        {{ subString(template.templateName || '', 0, 2) }}
+                      </span>
+                    </div>
+                    <div class="ml-10px min-w-0 flex-1">
+                      <div class="truncate text-14px" :title="template.templateName">
+                        {{ template.templateName }}
+                      </div>
+                      <div class="mt-4px truncate text-12px text-gray-400">
+                        {{ template.templateCode }} · {{ template.currentVersion }}
+                      </div>
+                    </div>
+                  </div>
+                </el-card>
+              </el-col>
+            </el-row>
+          </div>
+          <el-empty
+            v-if="!fillTemplateGroups.length"
+            :image-size="60"
+            description="暂无已上线的表单模板"
           >
-            <el-card
-              shadow="hover"
-              class="h-full cursor-pointer"
-              :body-style="{ padding: '12px' }"
-              @click="handleFill(template)"
-            >
-              <div class="flex items-center">
-                <div class="fill-icon">
-                  <span class="text-12px text-white">
-                    {{ subString(template.templateName || '', 0, 2) }}
+            <template #default>
+              <el-link
+                type="primary"
+                :underline="false"
+                @click="router.push('/form-designer/index')"
+              >
+                去模板列表发布一个
+              </el-link>
+            </template>
+          </el-empty>
+        </el-card>
+      </el-col>
+
+      <!-- 右侧：我的待办（BPM 审批待办，点击直达流程详情办理） -->
+      <el-col :xl="8" :lg="8" :md="24" :sm="24" :xs="24" class="mb-12px">
+        <el-card shadow="never" class="h-full">
+          <template #header>
+            <div class="card-header">
+              <span class="card-title">
+                我的待办
+                <el-tag
+                  v-if="todoTotal"
+                  type="danger"
+                  effect="dark"
+                  size="small"
+                  round
+                  class="ml-6px align-middle"
+                >
+                  {{ todoTotal > 99 ? '99+' : todoTotal }}
+                </el-tag>
+              </span>
+              <el-link type="primary" :underline="false" @click="goTodoPage">查看全部</el-link>
+            </div>
+          </template>
+          <el-skeleton :loading="todoLoading" animated :rows="5">
+            <template #default>
+              <div v-if="todoList.length" class="todo-list">
+                <div
+                  v-for="item in todoList"
+                  :key="item.id"
+                  class="todo-item"
+                  @click="handleTodoClick(item)"
+                >
+                  <div class="todo-badge">
+                    <Icon icon="ep:bell" :size="15" />
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-6px">
+                      <span class="todo-title" :title="item.processInstance?.name">
+                        {{ item.processInstance?.name || '流程审批' }}
+                      </span>
+                      <el-tag v-if="item.name" size="small" effect="plain" round class="shrink-0">
+                        {{ item.name }}
+                      </el-tag>
+                    </div>
+                    <div class="todo-meta">
+                      <span class="truncate">
+                        {{ item.processInstance?.startUser?.nickname || '未知用户' }} 发起
+                      </span>
+                      <span class="shrink-0">{{ formatPast(item.createTime) }}</span>
+                    </div>
+                  </div>
+                  <span class="todo-action">
+                    办理
+                    <Icon icon="ep:arrow-right" :size="12" />
                   </span>
                 </div>
-                <div class="ml-10px min-w-0 flex-1">
-                  <div class="truncate text-14px" :title="template.templateName">
-                    {{ template.templateName }}
-                  </div>
-                  <div class="mt-4px truncate text-12px text-gray-400">
-                    {{ template.templateCode }} · {{ template.currentVersion }}
-                  </div>
-                </div>
               </div>
-            </el-card>
-          </el-col>
-        </el-row>
-      </div>
-      <el-empty
-        v-if="!fillTemplateGroups.length"
-        :image-size="60"
-        description="暂无已上线的表单模板"
-      >
-        <template #default>
-          <el-link type="primary" :underline="false" @click="router.push('/form-designer/index')">
-            去模板列表发布一个
-          </el-link>
-        </template>
-      </el-empty>
-    </el-card>
+              <el-empty v-else :image-size="60" description="暂无待办任务，休息一下吧" />
+            </template>
+          </el-skeleton>
+        </el-card>
+      </el-col>
+    </el-row>
   </div>
-
-<!--  <el-row class="mt-8px" :gutter="8" justify="space-between">-->
-<!--    <el-col :xl="16" :lg="16" :md="24" :sm="24" :xs="24" class="mb-8px">-->
-<!--      <el-card shadow="never">-->
-<!--        <template #header>-->
-<!--          <div class="h-3 flex justify-between">-->
-<!--            <span>{{ t('workplace.project') }}</span>-->
-<!--            <el-link-->
-<!--              type="primary"-->
-<!--              :underline="false"-->
-<!--              href="https://github.com/yudaocode"-->
-<!--              target="_blank"-->
-<!--            >-->
-<!--              {{ t('action.more') }}-->
-<!--            </el-link>-->
-<!--          </div>-->
-<!--        </template>-->
-<!--        <el-skeleton :loading="loading" animated>-->
-<!--          <el-row :gutter="8" class="gap-y-8px">-->
-<!--            <el-col-->
-<!--              v-for="(item, index) in projects"-->
-<!--              :key="`card-${index}`"-->
-<!--              :xl="8"-->
-<!--              :lg="8"-->
-<!--              :md="8"-->
-<!--              :sm="24"-->
-<!--              :xs="24"-->
-<!--              class="!flex"-->
-<!--            >-->
-<!--              <el-card-->
-<!--                shadow="hover"-->
-<!--                class="flex-1 cursor-pointer"-->
-<!--                body-class="flex h-full flex-col"-->
-<!--                @click="handleProjectClick(item.message)"-->
-<!--              >-->
-<!--                <div class="flex items-center">-->
-<!--                  <Icon-->
-<!--                    :icon="item.icon"-->
-<!--                    :size="25"-->
-<!--                    class="mr-8px flex-none"-->
-<!--                    :style="{ color: item.color }"-->
-<!--                  />-->
-<!--                  <span class="min-w-0 line-clamp-2 text-16px" :title="item.name">{{-->
-<!--                    item.name-->
-<!--                  }}</span>-->
-<!--                </div>-->
-<!--                <div-->
-<!--                  class="mt-12px break-all line-clamp-2 text-12px text-gray-400"-->
-<!--                  :title="t(item.message)"-->
-<!--                >-->
-<!--                  {{ t(item.message) }}-->
-<!--                </div>-->
-<!--                <div-->
-<!--                  class="mt-auto flex items-center justify-between gap-8px pt-12px text-12px text-gray-400"-->
-<!--                >-->
-<!--                  <span class="min-w-0 truncate" :title="item.personal">{{ item.personal }}</span>-->
-<!--                  <span class="shrink-0 whitespace-nowrap">-->
-<!--                    {{ formatTime(item.time, 'yyyy-MM-dd') }}-->
-<!--                  </span>-->
-<!--                </div>-->
-<!--              </el-card>-->
-<!--            </el-col>-->
-<!--          </el-row>-->
-<!--        </el-skeleton>-->
-<!--      </el-card>-->
-
-<!--      <el-card shadow="never" class="mt-8px">-->
-<!--        <el-skeleton :loading="loading" animated>-->
-<!--          <el-row :gutter="20" justify="space-between">-->
-<!--            <el-col :xl="10" :lg="10" :md="24" :sm="24" :xs="24">-->
-<!--              <el-card shadow="hover" class="mb-8px">-->
-<!--                <el-skeleton :loading="loading" animated>-->
-<!--                  <Echart :options="pieOptionsData" :height="280" />-->
-<!--                </el-skeleton>-->
-<!--              </el-card>-->
-<!--            </el-col>-->
-<!--            <el-col :xl="14" :lg="14" :md="24" :sm="24" :xs="24">-->
-<!--              <el-card shadow="hover" class="mb-8px">-->
-<!--                <el-skeleton :loading="loading" animated>-->
-<!--                  <Echart :options="barOptionsData" :height="280" />-->
-<!--                </el-skeleton>-->
-<!--              </el-card>-->
-<!--            </el-col>-->
-<!--          </el-row>-->
-<!--        </el-skeleton>-->
-<!--      </el-card>-->
-<!--    </el-col>-->
-<!--    <el-col :xl="8" :lg="8" :md="24" :sm="24" :xs="24" class="mb-8px">-->
-<!--      <el-card shadow="never">-->
-<!--        <template #header>-->
-<!--          <div class="h-3 flex justify-between">-->
-<!--            <span>{{ t('workplace.shortcutOperation') }}</span>-->
-<!--          </div>-->
-<!--        </template>-->
-<!--        <el-skeleton :loading="loading" animated>-->
-<!--          <el-row>-->
-<!--            <el-col v-for="item in shortcut" :key="`team-${item.name}`" :span="8" class="mb-8px">-->
-<!--              <div class="flex items-center">-->
-<!--                <Icon :icon="item.icon" class="mr-8px" :style="{ color: item.color }" />-->
-<!--                <el-link type="default" :underline="false" @click="handleShortcutClick(item.url)">-->
-<!--                  {{ item.name }}-->
-<!--                </el-link>-->
-<!--              </div>-->
-<!--            </el-col>-->
-<!--          </el-row>-->
-<!--        </el-skeleton>-->
-<!--      </el-card>-->
-<!--      <el-card shadow="never" class="mt-8px">-->
-<!--        <template #header>-->
-<!--          <div class="h-3 flex justify-between">-->
-<!--            <span>{{ t('workplace.notice') }}</span>-->
-<!--            <el-link type="primary" :underline="false">{{ t('action.more') }}</el-link>-->
-<!--          </div>-->
-<!--        </template>-->
-<!--        <el-skeleton :loading="loading" animated>-->
-<!--          <div v-for="(item, index) in notice" :key="`dynamics-${index}`">-->
-<!--            <div class="flex items-center">-->
-<!--              <el-avatar :src="avatar" :size="35" class="mr-16px">-->
-<!--                <img src="@/assets/imgs/avatar.gif" alt="" />-->
-<!--              </el-avatar>-->
-<!--              <div>-->
-<!--                <div class="text-14px">-->
-<!--                  <Highlight :keys="item.keys.map((v) => t(v))">-->
-<!--                    {{ item.type }} : {{ item.title }}-->
-<!--                  </Highlight>-->
-<!--                </div>-->
-<!--                <div class="mt-16px text-12px text-gray-400">-->
-<!--                  {{ formatTime(item.date, 'yyyy-MM-dd') }}-->
-<!--                </div>-->
-<!--              </div>-->
-<!--            </div>-->
-<!--            <el-divider />-->
-<!--          </div>-->
-<!--        </el-skeleton>-->
-<!--      </el-card>-->
-<!--    </el-col>-->
-<!--  </el-row>-->
 </template>
-<script lang="ts" setup>
-import { set } from 'lodash-es'
-import { EChartsOption } from 'echarts'
 
-import { useUserStore } from '@/store/modules/user'
-// import { useWatermark } from '@/hooks/web/useWatermark'
+<script lang="ts" setup>
 import { getTemplatePage } from '@/api/form'
 import type { FormTemplateVO } from '@/api/form'
+import * as TaskApi from '@/api/bpm/task'
 import { subString } from '@/utils'
-import type { WorkplaceTotal, Project, Notice, Shortcut } from './types'
-import { pieOptions, barOptions } from './echarts-data'
+import { formatPast } from '@/utils/formatTime'
 import { useRouter } from 'vue-router'
 
 defineOptions({ name: 'Index' })
 
-const { t } = useI18n()
 const router = useRouter()
-const userStore = useUserStore()
-// const { setWatermark } = useWatermark()
-const loading = ref(true)
-const avatar = userStore.getUser.avatar
-const username = userStore.getUser.nickname
-const pieOptionsData = reactive<EChartsOption>(pieOptions) as EChartsOption
-// 获取统计数
-let totalSate = reactive<WorkplaceTotal>({
-  project: 0,
-  access: 0,
-  todo: 0
-})
 
-const getCount = async () => {
-  const data = {
-    project: 40,
-    access: 2340,
-    todo: 10
+// ========== 我的待办 ==========
+
+interface TodoTaskVO {
+  id: string
+  name: string
+  createTime: string
+  processInstance?: {
+    id: string
+    name?: string
+    startUser?: { nickname?: string }
   }
-  totalSate = Object.assign(totalSate, data)
 }
 
-// 获取项目数
-let projects = reactive<Project[]>([])
-const getProject = async () => {
-  const data = [
-    {
-      name: 'ruoyi-vue-pro',
-      icon: 'simple-icons:springboot',
-      message: 'github.com/YunaiV/ruoyi-vue-pro',
-      personal: 'Spring Boot 单体架构',
-      time: new Date('2025-01-02'),
-      color: '#6DB33F'
-    },
-    {
-      name: 'yudao-ui-admin-vue3',
-      icon: 'ep:element-plus',
-      message: 'github.com/yudaocode/yudao-ui-admin-vue3',
-      personal: 'Vue3 + element-plus 管理后台',
-      time: new Date('2025-02-03'),
-      color: '#409EFF'
-    },
-    {
-      name: 'yudao-ui-mall-uniapp',
-      icon: 'icon-park-outline:mall-bag',
-      message: 'github.com/yudaocode/yudao-ui-mall-uniapp',
-      personal: 'Vue3 + uniapp 商城手机端',
-      time: new Date('2025-03-04'),
-      color: '#ff4d4f'
-    },
-    {
-      name: 'yudao-cloud',
-      icon: 'material-symbols:cloud-outline',
-      message: 'github.com/YunaiV/yudao-cloud',
-      personal: 'Spring Cloud 微服务架构',
-      time: new Date('2025-04-05'),
-      color: '#1890ff'
-    },
-    {
-      name: 'yudao-ui-admin-vben',
-      icon: 'devicon:antdesign',
-      message: 'github.com/yudaocode/yudao-ui-admin-vben',
-      personal: 'Vue3 + vben5(antd) 管理后台',
-      time: new Date('2025-05-06'),
-      color: '#e18525'
-    },
-    {
-      name: 'yudao-ui-admin-uniapp',
-      icon: 'ant-design:mobile',
-      message: 'github.com/yudaocode/yudao-ui-admin-uniapp',
-      personal: 'Vue3 + uniapp 管理手机端',
-      time: new Date('2025-06-01'),
-      color: '#2979ff'
-    }
-  ]
-  projects = Object.assign(projects, data)
+const todoList = ref<TodoTaskVO[]>([])
+const todoTotal = ref(0)
+const todoLoading = ref(true)
+
+/** 首页只展示最近 6 条待办，完整列表走「待办任务」页 */
+const getTodoList = async () => {
+  todoLoading.value = true
+  try {
+    const data = await TaskApi.getTaskTodoPage({ pageNo: 1, pageSize: 6 })
+    todoList.value = data?.list ?? []
+    todoTotal.value = data?.total ?? 0
+  } catch {
+    // 待办属于首页增强信息，接口异常时静默降级为不展示
+    todoList.value = []
+    todoTotal.value = 0
+  } finally {
+    todoLoading.value = false
+  }
 }
 
-// 获取通知公告
-let notice = reactive<Notice[]>([])
-const getNotice = async () => {
-  const data = [
-    {
-      title: '系统支持 JDK 8/17/21，Vue 2/3',
-      type: '技术兼容性',
-      keys: ['JDK', 'Vue'],
-      date: new Date()
-    },
-    {
-      title: '后端提供 Spring Boot 2.7/3.2 + Cloud 双架构',
-      type: '架构灵活性',
-      keys: ['Boot', 'Cloud'],
-      date: new Date()
-    },
-    {
-      title: '全部开源，个人与企业可 100% 直接使用，无需授权',
-      type: '开源免授权',
-      keys: ['无需授权'],
-      date: new Date()
-    },
-    {
-      title: '国内使用最广泛的快速开发平台，远超 10w+ 企业使用',
-      type: '广泛企业认可',
-      keys: ['最广泛', '10w+'],
-      date: new Date()
-    }
-  ]
-  notice = Object.assign(notice, data)
-}
-
-// 获取快捷入口
-let shortcut = reactive<Shortcut[]>([])
-
-const getShortcut = async () => {
-  const data = [
-    {
-      name: '首页',
-      icon: 'ion:home-outline',
-      url: '/',
-      color: '#1fdaca'
-    },
-    {
-      name: '商城中心',
-      icon: 'ep:shop',
-      url: '/mall/home',
-      color: '#ff6b6b'
-    },
-    {
-      name: 'AI 大模型',
-      icon: 'tabler:ai',
-      url: '/ai/chat',
-      color: '#7c3aed'
-    },
-    {
-      name: 'ERP 系统',
-      icon: 'simple-icons:erpnext',
-      url: '/erp/home',
-      color: '#3fb27f'
-    },
-    {
-      name: 'CRM 系统',
-      icon: 'simple-icons:civicrm',
-      url: '/crm/backlog',
-      color: '#4daf1bc9'
-    },
-    {
-      name: 'IoT 物联网',
-      icon: 'fa-solid:hdd',
-      url: '/iot/home',
-      color: '#1a73e8'
-    }
-  ]
-  shortcut = Object.assign(shortcut, data)
-}
-
-// 用户来源
-const getUserAccessSource = async () => {
-  const data = [
-    { value: 335, name: 'analysis.directAccess' },
-    { value: 310, name: 'analysis.mailMarketing' },
-    { value: 234, name: 'analysis.allianceAdvertising' },
-    { value: 135, name: 'analysis.videoAdvertising' },
-    { value: 1548, name: 'analysis.searchEngines' }
-  ]
-  set(
-    pieOptionsData,
-    'legend.data',
-    data.map((v) => t(v.name))
-  )
-  pieOptionsData!.series![0].data = data.map((v) => {
-    return {
-      name: t(v.name),
-      value: v.value
-    }
+/** 点击待办：跳转流程详情，带 taskId 即可直接办理 */
+const handleTodoClick = (item: TodoTaskVO) => {
+  if (!item.processInstance?.id) {
+    return
+  }
+  router.push({
+    name: 'BpmProcessInstanceDetail',
+    query: { id: item.processInstance.id, taskId: item.id }
   })
 }
-const barOptionsData = reactive<EChartsOption>(barOptions) as EChartsOption
 
-// 周活跃量
-const getWeeklyUserActivity = async () => {
-  const data = [
-    { value: 13253, name: 'analysis.monday' },
-    { value: 34235, name: 'analysis.tuesday' },
-    { value: 26321, name: 'analysis.wednesday' },
-    { value: 12340, name: 'analysis.thursday' },
-    { value: 24643, name: 'analysis.friday' },
-    { value: 1322, name: 'analysis.saturday' },
-    { value: 1324, name: 'analysis.sunday' }
-  ]
-  set(
-    barOptionsData,
-    'xAxis.data',
-    data.map((v) => t(v.name))
-  )
-  set(barOptionsData, 'series', [
-    {
-      name: t('analysis.activeQuantity'),
-      data: data.map((v) => v.value),
-      type: 'bar'
-    }
-  ])
+/** 待办任务页路径由后端菜单动态注册，这里按路由表反查，避免写死路径失效 */
+const goTodoPage = () => {
+  const target = router.getRoutes().find((route) => route.path.includes('/task/todo'))
+  router.push(target?.path || '/bpm/task/todo')
 }
 
-// ========== 首页快捷填写 ==========
+// ========== 填写业务表单 ==========
 
 const fillTemplates = ref<FormTemplateVO[]>([])
 
@@ -513,23 +233,109 @@ const handleFill = (template: FormTemplateVO) => {
   router.push(`/form-data/${template.id}/create`)
 }
 
-const getAllApi = async () => {
-  await Promise.all([
-    getCount(),
-    getProject(),
-    getNotice(),
-    getShortcut(),
-    getUserAccessSource(),
-    getWeeklyUserActivity(),
-    getFillTemplates()
-  ])
-  loading.value = false
-}
-
-getAllApi()
+onMounted(() => {
+  getTodoList()
+  getFillTemplates()
+})
 </script>
 
 <style lang="scss" scoped>
+.home-page {
+  /* 卡片头：标题 + 右侧「查看全部」，两块卡片保持同一视觉语言 */
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .card-title {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--el-text-color-primary);
+  }
+}
+
+/* ========== 我的待办 ========== */
+.todo-list {
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.todo-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background-color 0.2s;
+
+  & + .todo-item {
+    border-top: 1px solid var(--el-border-color-lighter);
+  }
+
+  &:hover {
+    background-color: var(--el-fill-color-light);
+
+    .todo-action {
+      color: var(--el-color-primary);
+      opacity: 1;
+    }
+  }
+}
+
+/* 待办左侧图标块 */
+.todo-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  color: var(--el-color-primary);
+  background-color: var(--el-color-primary-light-9);
+  border-radius: 50%;
+}
+
+.todo-title {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--el-text-color-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.todo-meta {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+  white-space: nowrap;
+}
+
+.todo-action {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--el-text-color-placeholder);
+  opacity: 0;
+  transition: all 0.2s;
+}
+
+/* 触屏 / 无 hover 场景常显「办理」，避免不可点击的错觉 */
+@media (hover: none) {
+  .todo-action {
+    opacity: 1;
+  }
+}
+
 /* 模板卡片左侧色块：取模板名前两个字，与「填写业务表单」页保持同一视觉语言 */
 .fill-icon {
   display: flex;
