@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.fms.service.closing;
 import cn.iocoder.yudao.module.fms.controller.admin.closing.vo.FmsClosingOverviewRespVO;
 import cn.iocoder.yudao.module.fms.controller.admin.closing.vo.FmsClosingQueryReqVO;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 
@@ -56,6 +57,18 @@ public interface FmsClosingPeriodService {
      * @return 结账概况
      */
     FmsClosingOverviewRespVO getClosingOverview(FmsClosingQueryReqVO queryReqVO, Long userId);
+
+    /**
+     * 获得指定会计期间末级损益科目的本期借贷差额绝对值合计
+     *
+     * 注意：该方法不依赖 {@link #getClosingOverview}，供报表检查等场景复用，避免循环调用
+     *
+     * @param accountSetId 账套编号
+     * @param month 会计期间
+     * @param userId 用户编号
+     * @return 损益余额，为 0 表示当期损益已结转
+     */
+    BigDecimal getProfitLossBalance(Long accountSetId, YearMonth month, Long userId);
 
     /**
      * 结账

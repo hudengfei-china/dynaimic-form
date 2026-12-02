@@ -19,6 +19,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Collections;
@@ -74,7 +75,9 @@ public class OaVehicleReturnServiceImplTest extends BaseDbUnitTest {
         Long id = vehicleReturnService.createVehicleReturn(reqVO, 10L);
         // 断言
         OaVehicleReturnDO result = vehicleReturnMapper.selectById(id);
-        assertEquals(reqVO.getActualStartTime(), result.getActualStartTime());
+        // H2 timestamp 精度为微秒（四舍五入），用容差比较避免纳秒到微秒的精度差异
+        assertTrue(Duration.between(reqVO.getActualStartTime(), result.getActualStartTime()).abs()
+                .compareTo(Duration.ofNanos(1000)) < 0);
         assertEquals("客户现场", result.getStartLocation());
         assertEquals("现场支持", result.getReason());
         assertEquals("李四", result.getPassenger());

@@ -138,7 +138,7 @@ public class FmsClosingPeriodServiceImpl implements FmsClosingPeriodService {
                 queryReqVO.getAccountSetId(), beginTime, endTime);
         long pendingVoucherCount = getPendingVoucherCount(vouchers, closingVouchers);
         long voucherCount = vouchers.size();
-        BigDecimal profitLossBalance = calculateProfitLossBalance(queryReqVO.getAccountSetId(), month, userId);
+        BigDecimal profitLossBalance = getProfitLossBalance(queryReqVO.getAccountSetId(), month, userId);
         BigDecimal balanceSheetDifference = calculateBalanceSheetDifference(
                 queryReqVO.getAccountSetId(), month, userId);
         FmsClosingSchemeDO profitLossClosing = closingSchemeService.getClosingSchemeByAccountSetIdAndType(
@@ -348,12 +348,16 @@ public class FmsClosingPeriodServiceImpl implements FmsClosingPeriodService {
     /**
      * 计算末级损益科目的本期借贷差额绝对值合计
      *
+     * 注意：不依赖 {@link #getClosingOverview}，供报表检查复用，避免 getClosingOverview
+     * 与资产负债表检查之间形成循环调用
+     *
      * @param accountSetId 账套编号
      * @param month 会计期间
      * @param userId 用户编号
      * @return 损益余额
      */
-    private BigDecimal calculateProfitLossBalance(Long accountSetId, YearMonth month, Long userId) {
+    @Override
+    public BigDecimal getProfitLossBalance(Long accountSetId, YearMonth month, Long userId) {
         // 1. 查询科目和当期科目余额
         List<FmsSubjectDO> subjects = subjectService.getSubjectList(accountSetId, null, userId);
         Set<Long> parentIds = convertSet(subjects, FmsSubjectDO::getParentId, Objects::nonNull);

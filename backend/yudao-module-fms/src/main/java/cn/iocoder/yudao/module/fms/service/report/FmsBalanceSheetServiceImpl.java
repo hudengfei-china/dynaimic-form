@@ -7,8 +7,6 @@ import cn.iocoder.yudao.framework.common.util.date.LocalDateTimeUtils;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.NumberUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-import cn.iocoder.yudao.module.fms.controller.admin.closing.vo.FmsClosingOverviewRespVO;
-import cn.iocoder.yudao.module.fms.controller.admin.closing.vo.FmsClosingQueryReqVO;
 import cn.iocoder.yudao.module.fms.controller.admin.ledger.vo.subjectbalance.FmsLedgerSubjectBalanceRespVO;
 import cn.iocoder.yudao.module.fms.controller.admin.report.vo.balance.FmsBalanceSheetCheckRespVO;
 import cn.iocoder.yudao.module.fms.controller.admin.report.vo.balance.FmsBalanceSheetRowRespVO;
@@ -302,12 +300,12 @@ public class FmsBalanceSheetServiceImpl implements FmsBalanceSheetService {
         YearMonth endMonth = LocalDateTimeUtils.parseYearMonth(listReqVO.getEndMonth());
         for (YearMonth currentMonth = LocalDateTimeUtils.parseYearMonth(listReqVO.getStartMonth());
                 !currentMonth.isAfter(endMonth); currentMonth = currentMonth.plusMonths(1)) {
-            FmsClosingQueryReqVO closingQueryReqVO = new FmsClosingQueryReqVO();
-            closingQueryReqVO.setAccountSetId(listReqVO.getAccountSetId());
-            closingQueryReqVO.setMonth(currentMonth.toString());
-            FmsClosingOverviewRespVO overview = closingPeriodService.getClosingOverview(closingQueryReqVO, userId);
+            // 直接查询当月损益余额，不能调用 getClosingOverview：
+            // getClosingOverview 内部会回调本类的 checkBalanceSheet，形成循环调用直至 StackOverflowError
+            BigDecimal profitLossBalance = closingPeriodService.getProfitLossBalance(
+                    listReqVO.getAccountSetId(), currentMonth, userId);
             // 当月损益余额不为零时，说明存在尚未结转的损益
-            if (NumberUtils.zeroIfNull(overview.getProfitLossBalance()).signum() != 0) {
+            if (NumberUtils.zeroIfNull(profitLossBalance).signum() != 0) {
                 return false;
             }
         }
